@@ -29,6 +29,8 @@ RULES: list[str] = [
     "「上个月」指上一个自然月，用 DATE_FORMAT(CURDATE() - INTERVAL 1 MONTH, '%Y-%m-01') 作下界，"
     "DATE_FORMAT(CURDATE(), '%Y-%m-01') 作上界，不要用最近30天",
     "nanny_id 为空表示未派单，做阿姨维度统计时需注意空值",
+    "分组维度必须输出可读名称：按城市/阿姨/客户/套餐分组时 JOIN 对应维度表取 name，"
+    "不要直接输出 city_id、nanny_id 这类无意义 ID",
     "只允许生成一条 SELECT 语句，禁止任何写操作",
 ]
 
@@ -40,3 +42,26 @@ def metrics_text() -> str:
 
 def rules_text() -> str:
     return "【业务规则】\n" + "\n".join(f"- {r}" for r in RULES)
+
+
+def metric_required_tables(question: str) -> list[str]:
+    """问题命中某个指标时，返回该指标口径里点名需要的表。
+
+    为什么需要这个：「开票率」「签约率」的分母是有效订单数，必须有 orders，
+    但问题字面里没有「订单」二字，靠关键词补维会漏。口径字典已经写明了依赖，
+    直接用它推导，比猜关键词可靠。
+    """
+    known = ("orders", "payment", "refund", "review", "ticket",
+             "booking", "contract", "invoice", "service_package",
+             "customer", "nanny", "city")
+    need: list[str] = []
+    for name, definition in METRICS.items():
+        if name not in question:
+            continue
+        for t in known:
+            if t in definition and t not in need:
+                need.append(t)
+        # 「有效订单数」这类表述指向 orders，口径文字里未必出现表名
+        if "有效订单" in definition and "orders" not in need:
+            need.append("orders")
+    return need

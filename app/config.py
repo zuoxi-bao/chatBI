@@ -40,12 +40,26 @@ class Settings(BaseSettings):
     def _strip_key(cls, v):
         return v.strip() if isinstance(v, str) else v
 
-    # 向量库
+    # 向量库 / Embedding
+    # DeepSeek 不提供 embedding 接口，改用 DashScope 的 OpenAI 兼容端点。
+    # 选 text-embedding-v4 而非 Chroma 默认的 MiniLM：后者是英文向模型，
+    # 中文表描述召回效果差，且首次使用要从 HuggingFace 下模型。
     chroma_dir: str = "./data/chroma"
     chroma_collection: str = "table_schema"
-    embed_base_url: str = ""
-    embed_api_key: str = ""
-    embed_model: str = "bge-m3"
+    embed_base_url: str = "https://dashscope.aliyuncs.com/compatible-mode/v1"
+    embed_api_key: str = Field(
+        default="",
+        validation_alias=AliasChoices("EMBED_API_KEY", "DASHSCOPE_API_KEY"),
+    )
+    embed_model: str = "text-embedding-v4"
+    embed_dim: int = 1024
+    recall_top_k: int = 4
+    recall_enabled: bool = True
+
+    @field_validator("embed_api_key", mode="before")
+    @classmethod
+    def _strip_embed_key(cls, v):
+        return v.strip() if isinstance(v, str) else v
 
     # 安全闸门
     guard_max_rows: int = 500

@@ -10,6 +10,7 @@ from app.schemas.sql_result import SqlResult
 from app.services.executor import ExecuteError, execute
 from app.services.guard import GuardError, guard
 from app.services.presenter import present
+from app.services.retriever import pick_tables
 from app.services.schema_provider import schema_text
 
 
@@ -37,6 +38,8 @@ def ask(question: str, tables: list[str] | None = None,
     history 为 [{"question": ..., "sql": ...}]，用于解析「那上海的呢」这类追问。
     """
     s = get_settings()
+    if tables is None and s.recall_enabled:
+        tables = pick_tables(question)
     schema = schema_text(tables)
     attempts: list[dict] = []
     last_sql: str | None = None
@@ -73,6 +76,7 @@ def ask(question: str, tables: list[str] | None = None,
             "row_count": data["row_count"],
             "attempts": attempts,
             "repaired": len(attempts) > 0,
+            "tables_used": tables or [],
             **view,
         }
 

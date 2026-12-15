@@ -195,6 +195,9 @@ async function ask(){
     let html = `<div class="summary">${esc(j.summary || '')}</div>
       <div class="meta">${esc(j.explain || '')} · ${j.row_count} 行 · 耗时 ${cost}s
       ${j.repaired ? '<span class="badge repair">已自动修复 '+j.attempts.length+' 次</span>' : ''}</div>`;
+    if (j.tables_used && j.tables_used.length){
+      html += `<div class="meta">表召回命中 ${j.tables_used.length} 张：${esc(j.tables_used.join(' / '))}</div>`;
+    }
 
     if (j.chart === 'number'){
       html += `<div class="bignum">${esc(fmt(j.rows[0][0]))}<small>${esc(j.columns[0])}</small></div>`;

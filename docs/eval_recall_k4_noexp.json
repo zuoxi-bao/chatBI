@@ -1,0 +1,735 @@
+{
+  "mode": "recall",
+  "top_k": 4,
+  "expand": false,
+  "total": 44,
+  "ok": 42,
+  "accuracy": 95.5,
+  "avg_tables": 4.0,
+  "rows": [
+    {
+      "id": 1,
+      "q": "上个月各城市订单量前五",
+      "cat": "分组排序",
+      "need": [
+        "orders",
+        "city"
+      ],
+      "picked": [
+        "city",
+        "orders",
+        "service_package",
+        "customer"
+      ],
+      "missing": [],
+      "ok": true
+    },
+    {
+      "id": 2,
+      "q": "上个月成交额是多少",
+      "cat": "基础聚合",
+      "need": [
+        "orders"
+      ],
+      "picked": [
+        "orders",
+        "service_package",
+        "payment",
+        "contract"
+      ],
+      "missing": [],
+      "ok": true
+    },
+    {
+      "id": 3,
+      "q": "上个月平均客单价是多少",
+      "cat": "口径陷阱",
+      "need": [
+        "orders"
+      ],
+      "picked": [
+        "orders",
+        "service_package",
+        "refund",
+        "review"
+      ],
+      "missing": [],
+      "ok": true
+    },
+    {
+      "id": 4,
+      "q": "近7天每天的订单量",
+      "cat": "时间序列",
+      "need": [
+        "orders"
+      ],
+      "picked": [
+        "orders",
+        "customer",
+        "ticket",
+        "city"
+      ],
+      "missing": [],
+      "ok": true
+    },
+    {
+      "id": 5,
+      "q": "各服务套餐的订单占比",
+      "cat": "占比分布",
+      "need": [
+        "orders",
+        "service_package"
+      ],
+      "picked": [
+        "service_package",
+        "orders",
+        "contract",
+        "booking"
+      ],
+      "missing": [],
+      "ok": true
+    },
+    {
+      "id": 6,
+      "q": "哪些阿姨接单量最多",
+      "cat": "分组排序",
+      "need": [
+        "orders",
+        "nanny"
+      ],
+      "picked": [
+        "nanny",
+        "orders",
+        "review",
+        "service_package"
+      ],
+      "missing": [],
+      "ok": true
+    },
+    {
+      "id": 7,
+      "q": "上个月的退款总金额",
+      "cat": "基础聚合",
+      "need": [
+        "refund"
+      ],
+      "picked": [
+        "refund",
+        "payment",
+        "orders",
+        "invoice"
+      ],
+      "missing": [],
+      "ok": true
+    },
+    {
+      "id": 8,
+      "q": "退款原因分布",
+      "cat": "占比分布",
+      "need": [
+        "refund"
+      ],
+      "picked": [
+        "refund",
+        "payment",
+        "orders",
+        "review"
+      ],
+      "missing": [],
+      "ok": true
+    },
+    {
+      "id": 9,
+      "q": "各支付方式的实收金额占比",
+      "cat": "占比分布",
+      "need": [
+        "payment"
+      ],
+      "picked": [
+        "payment",
+        "invoice",
+        "refund",
+        "service_package"
+      ],
+      "missing": [],
+      "ok": true
+    },
+    {
+      "id": 10,
+      "q": "投诉工单有多少条",
+      "cat": "基础聚合",
+      "need": [
+        "ticket"
+      ],
+      "picked": [
+        "ticket",
+        "orders",
+        "customer",
+        "refund"
+      ],
+      "missing": [],
+      "ok": true
+    },
+    {
+      "id": 11,
+      "q": "客服工单平均处理时长",
+      "cat": "口径陷阱",
+      "need": [
+        "ticket"
+      ],
+      "picked": [
+        "ticket",
+        "refund",
+        "review",
+        "orders"
+      ],
+      "missing": [],
+      "ok": true
+    },
+    {
+      "id": 12,
+      "q": "差评率是多少",
+      "cat": "口径陷阱",
+      "need": [
+        "review"
+      ],
+      "picked": [
+        "review",
+        "refund",
+        "invoice",
+        "ticket"
+      ],
+      "missing": [],
+      "ok": true
+    },
+    {
+      "id": 13,
+      "q": "各阿姨的平均评分",
+      "cat": "分组排序",
+      "need": [
+        "review",
+        "nanny"
+      ],
+      "picked": [
+        "review",
+        "nanny",
+        "service_package",
+        "refund"
+      ],
+      "missing": [],
+      "ok": true
+    },
+    {
+      "id": 14,
+      "q": "评分分布情况",
+      "cat": "占比分布",
+      "need": [
+        "review"
+      ],
+      "picked": [
+        "review",
+        "nanny",
+        "service_package",
+        "refund"
+      ],
+      "missing": [],
+      "ok": true
+    },
+    {
+      "id": 15,
+      "q": "开票率是多少",
+      "cat": "口径陷阱",
+      "need": [
+        "invoice",
+        "orders"
+      ],
+      "picked": [
+        "invoice",
+        "ticket",
+        "review",
+        "refund"
+      ],
+      "missing": [
+        "orders"
+      ],
+      "ok": false
+    },
+    {
+      "id": 16,
+      "q": "专票占比多少",
+      "cat": "占比分布",
+      "need": [
+        "invoice"
+      ],
+      "picked": [
+        "invoice",
+        "ticket",
+        "customer",
+        "payment"
+      ],
+      "missing": [],
+      "ok": true
+    },
+    {
+      "id": 17,
+      "q": "签约率是多少",
+      "cat": "口径陷阱",
+      "need": [
+        "contract",
+        "orders"
+      ],
+      "picked": [
+        "contract",
+        "review",
+        "booking",
+        "service_package"
+      ],
+      "missing": [
+        "orders"
+      ],
+      "ok": false
+    },
+    {
+      "id": 18,
+      "q": "本月签了多少份合同",
+      "cat": "基础聚合",
+      "need": [
+        "contract"
+      ],
+      "picked": [
+        "contract",
+        "orders",
+        "booking",
+        "customer"
+      ],
+      "missing": [],
+      "ok": true
+    },
+    {
+      "id": 19,
+      "q": "预约转化率是多少",
+      "cat": "口径陷阱",
+      "need": [
+        "booking"
+      ],
+      "picked": [
+        "booking",
+        "review",
+        "refund",
+        "service_package"
+      ],
+      "missing": [],
+      "ok": true
+    },
+    {
+      "id": 20,
+      "q": "各渠道的预约量",
+      "cat": "分组排序",
+      "need": [
+        "booking"
+      ],
+      "picked": [
+        "booking",
+        "customer",
+        "orders",
+        "nanny"
+      ],
+      "missing": [],
+      "ok": true
+    },
+    {
+      "id": 21,
+      "q": "会员客户有多少人",
+      "cat": "基础聚合",
+      "need": [
+        "customer"
+      ],
+      "picked": [
+        "customer",
+        "booking",
+        "orders",
+        "ticket"
+      ],
+      "missing": [],
+      "ok": true
+    },
+    {
+      "id": 22,
+      "q": "各获客渠道的客户数占比",
+      "cat": "占比分布",
+      "need": [
+        "customer"
+      ],
+      "picked": [
+        "customer",
+        "booking",
+        "ticket",
+        "orders"
+      ],
+      "missing": [],
+      "ok": true
+    },
+    {
+      "id": 23,
+      "q": "各城市客户数量",
+      "cat": "分组排序",
+      "need": [
+        "customer",
+        "city"
+      ],
+      "picked": [
+        "customer",
+        "city",
+        "orders",
+        "ticket"
+      ],
+      "missing": [],
+      "ok": true
+    },
+    {
+      "id": 24,
+      "q": "在职阿姨有多少",
+      "cat": "基础聚合",
+      "need": [
+        "nanny"
+      ],
+      "picked": [
+        "nanny",
+        "review",
+        "service_package",
+        "orders"
+      ],
+      "missing": [],
+      "ok": true
+    },
+    {
+      "id": 25,
+      "q": "各技能类别的阿姨数量",
+      "cat": "分组排序",
+      "need": [
+        "nanny"
+      ],
+      "picked": [
+        "nanny",
+        "review",
+        "service_package",
+        "orders"
+      ],
+      "missing": [],
+      "ok": true
+    },
+    {
+      "id": 26,
+      "q": "金牌阿姨的平均评分",
+      "cat": "分组排序",
+      "need": [
+        "nanny"
+      ],
+      "picked": [
+        "review",
+        "nanny",
+        "service_package",
+        "orders"
+      ],
+      "missing": [],
+      "ok": true
+    },
+    {
+      "id": 27,
+      "q": "阿姨从业年限分布",
+      "cat": "占比分布",
+      "need": [
+        "nanny"
+      ],
+      "picked": [
+        "nanny",
+        "review",
+        "service_package",
+        "orders"
+      ],
+      "missing": [],
+      "ok": true
+    },
+    {
+      "id": 28,
+      "q": "一线城市有哪些",
+      "cat": "基础聚合",
+      "need": [
+        "city"
+      ],
+      "picked": [
+        "city",
+        "orders",
+        "nanny",
+        "refund"
+      ],
+      "missing": [],
+      "ok": true
+    },
+    {
+      "id": 29,
+      "q": "各省份开城数量",
+      "cat": "分组排序",
+      "need": [
+        "city"
+      ],
+      "picked": [
+        "city",
+        "invoice",
+        "orders",
+        "customer"
+      ],
+      "missing": [],
+      "ok": true
+    },
+    {
+      "id": 30,
+      "q": "在售套餐有哪些",
+      "cat": "基础聚合",
+      "need": [
+        "service_package"
+      ],
+      "picked": [
+        "service_package",
+        "orders",
+        "booking",
+        "customer"
+      ],
+      "missing": [],
+      "ok": true
+    },
+    {
+      "id": 31,
+      "q": "各服务类别的成交额",
+      "cat": "多表关联",
+      "need": [
+        "orders",
+        "service_package"
+      ],
+      "picked": [
+        "service_package",
+        "orders",
+        "contract",
+        "refund"
+      ],
+      "missing": [],
+      "ok": true
+    },
+    {
+      "id": 32,
+      "q": "平台佣金收入是多少",
+      "cat": "口径陷阱",
+      "need": [
+        "orders",
+        "service_package"
+      ],
+      "picked": [
+        "service_package",
+        "payment",
+        "customer",
+        "orders"
+      ],
+      "missing": [],
+      "ok": true
+    },
+    {
+      "id": 33,
+      "q": "各城市已完成订单量",
+      "cat": "多表关联",
+      "need": [
+        "orders",
+        "city"
+      ],
+      "picked": [
+        "city",
+        "orders",
+        "contract",
+        "booking"
+      ],
+      "missing": [],
+      "ok": true
+    },
+    {
+      "id": 34,
+      "q": "未派单的订单有多少",
+      "cat": "口径陷阱",
+      "need": [
+        "orders"
+      ],
+      "picked": [
+        "orders",
+        "ticket",
+        "refund",
+        "contract"
+      ],
+      "missing": [],
+      "ok": true
+    },
+    {
+      "id": 35,
+      "q": "订单状态分布",
+      "cat": "占比分布",
+      "need": [
+        "orders"
+      ],
+      "picked": [
+        "orders",
+        "contract",
+        "city",
+        "refund"
+      ],
+      "missing": [],
+      "ok": true
+    },
+    {
+      "id": 36,
+      "q": "上个月取消了多少单",
+      "cat": "口径陷阱",
+      "need": [
+        "orders"
+      ],
+      "picked": [
+        "orders",
+        "refund",
+        "service_package",
+        "contract"
+      ],
+      "missing": [],
+      "ok": true
+    },
+    {
+      "id": 37,
+      "q": "各城市退款金额排名",
+      "cat": "多表关联",
+      "need": [
+        "refund",
+        "orders",
+        "city"
+      ],
+      "picked": [
+        "refund",
+        "city",
+        "orders",
+        "payment"
+      ],
+      "missing": [],
+      "ok": true
+    },
+    {
+      "id": 38,
+      "q": "各套餐的差评数量",
+      "cat": "多表关联",
+      "need": [
+        "review",
+        "orders",
+        "service_package"
+      ],
+      "picked": [
+        "service_package",
+        "review",
+        "refund",
+        "orders"
+      ],
+      "missing": [],
+      "ok": true
+    },
+    {
+      "id": 39,
+      "q": "VIP客户的订单量占比",
+      "cat": "多表关联",
+      "need": [
+        "orders",
+        "customer"
+      ],
+      "picked": [
+        "customer",
+        "orders",
+        "ticket",
+        "booking"
+      ],
+      "missing": [],
+      "ok": true
+    },
+    {
+      "id": 40,
+      "q": "每个月的订单量趋势",
+      "cat": "时间序列",
+      "need": [
+        "orders"
+      ],
+      "picked": [
+        "orders",
+        "contract",
+        "ticket",
+        "service_package"
+      ],
+      "missing": [],
+      "ok": true
+    },
+    {
+      "id": 41,
+      "q": "近30天每天的成交额",
+      "cat": "时间序列",
+      "need": [
+        "orders"
+      ],
+      "picked": [
+        "orders",
+        "service_package",
+        "payment",
+        "contract"
+      ],
+      "missing": [],
+      "ok": true
+    },
+    {
+      "id": 42,
+      "q": "本月每天的退款笔数",
+      "cat": "时间序列",
+      "need": [
+        "refund"
+      ],
+      "picked": [
+        "refund",
+        "payment",
+        "orders",
+        "service_package"
+      ],
+      "missing": [],
+      "ok": true
+    },
+    {
+      "id": 43,
+      "q": "2019年1月的订单量",
+      "cat": "空结果",
+      "need": [
+        "orders"
+      ],
+      "picked": [
+        "orders",
+        "contract",
+        "service_package",
+        "refund"
+      ],
+      "missing": [],
+      "ok": true
+    },
+    {
+      "id": 44,
+      "q": "火星市的订单量",
+      "cat": "空结果",
+      "need": [
+        "orders",
+        "city"
+      ],
+      "picked": [
+        "orders",
+        "city",
+        "contract",
+        "ticket"
+      ],
+      "missing": [],
+      "ok": true
+    }
+  ]
+}

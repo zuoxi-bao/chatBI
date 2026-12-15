@@ -15,6 +15,30 @@ LOG_PATH = Path("logs/token_usage.jsonl")
 
 _client: OpenAI | None = None
 
+# 最近一次调用的用量。A/B 对比要按「每次调用」取真实 prompt_tokens，
+# 从日志文件尾部倒推容易串号，这里直接暴露最后一次。
+_LAST_USAGE: dict | None = None
+
+# 本次进程的调用流水。一次 ask 可能触发多次调用（自修复），
+# 评测时按区间求和才是一次问答的真实开销。
+USAGE_HISTORY: list[dict] = []
+
+
+def last_usage() -> dict | None:
+    return _LAST_USAGE
+
+
+def usage_since(mark: int) -> dict:
+    """统计从 mark 位置之后的调用合计。"""
+    rows = USAGE_HISTORY[mark:]
+    return {
+        "calls": len(rows),
+        "prompt_tokens": sum(r.get("prompt_tokens") or 0 for r in rows),
+        "completion_tokens": sum(r.get("completion_tokens") or 0 for r in rows),
+        "total_tokens": sum(r.get("total_tokens") or 0 for r in rows),
+        "elapsed_ms": sum(r.get("elapsed_ms") or 0 for r in rows),
+    }
+
 
 class LLMError(Exception):
     pass
@@ -24,13 +48,16 @@ def get_client() -> OpenAI:
     global _client
     s = get_settings()
     if not s.llm_api_key:
-        raise LLMError("未配置 LLM_API_KEY，请在 .env 中填入 DeepSeek API Key")
+        raise LLMError(
+            "未配置模型 API Key（系统环境变量 DEEPSEEK_API_KEY 或 .env 的 LLM_API_KEY）"
+        )
     if _client is None:
         _client = OpenAI(api_key=s.llm_api_key, base_url=s.llm_base_url)
     return _client
 
 
 def _log_usage(tag: str, model: str, usage, elapsed: float) -> None:
+    global _LAST_USAGE
     LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
     record = {
         "ts": datetime.now().isoformat(timespec="seconds"),
@@ -41,6 +68,8 @@ def _log_usage(tag: str, model: str, usage, elapsed: float) -> None:
         "total_tokens": getattr(usage, "total_tokens", None),
         "elapsed_ms": round(elapsed * 1000),
     }
+    _LAST_USAGE = record
+    USAGE_HISTORY.append(record)
     with LOG_PATH.open("a", encoding="utf-8") as f:
         f.write(json.dumps(record, ensure_ascii=False) + "\n")
 

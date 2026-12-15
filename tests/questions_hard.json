@@ -1,0 +1,25 @@
+{
+  "note": "难题集：常规 50 题全部一次成功、自修复未被触发，故用这批题压真实救回率。涵盖窗口函数、同比环比、留存复购、多表聚合陷阱、易错口径。",
+  "questions": [
+    {"id": 101, "q": "各城市订单量排名，并给出每个城市占全国的百分比", "cat": "窗口函数", "expect_tables": ["orders", "city"]},
+    {"id": 102, "q": "上个月订单量相比上上个月的环比增长率", "cat": "同比环比", "expect_tables": ["orders"]},
+    {"id": 103, "q": "每个月的成交额以及累计成交额", "cat": "窗口函数", "expect_tables": ["orders"]},
+    {"id": 104, "q": "每个城市成交额最高的那个套餐是什么", "cat": "窗口函数", "expect_tables": ["orders", "city", "service_package"]},
+    {"id": 105, "q": "客户复购率是多少", "cat": "口径陷阱", "expect_tables": ["orders", "customer"]},
+    {"id": 106, "q": "下过单但从没退过款的客户有多少", "cat": "多表关联", "expect_tables": ["orders", "customer", "refund"]},
+    {"id": 107, "q": "各城市每单平均服务天数", "cat": "多表关联", "expect_tables": ["orders", "city"]},
+    {"id": 108, "q": "接单量排前十的阿姨，各自的差评率是多少", "cat": "多表关联", "expect_tables": ["orders", "nanny", "review"]},
+    {"id": 109, "q": "每个月的退款率变化趋势", "cat": "同比环比", "expect_tables": ["refund", "orders"]},
+    {"id": 110, "q": "支付流水笔数最多的订单前10个，各支付了几次共多少钱", "cat": "多表关联", "expect_tables": ["payment"]},
+    {"id": 111, "q": "有多少订单的支付总额和订单金额不一致", "cat": "口径陷阱", "expect_tables": ["orders", "payment"]},
+    {"id": 112, "q": "各渠道来的客户，其订单客单价分别是多少", "cat": "多表关联", "expect_tables": ["customer", "orders"]},
+    {"id": 113, "q": "投诉工单关联的订单，平均金额比整体高多少", "cat": "多表关联", "expect_tables": ["ticket", "orders"]},
+    {"id": 114, "q": "每个阿姨最近一次接单是什么时候", "cat": "窗口函数", "expect_tables": ["orders", "nanny"]},
+    {"id": 115, "q": "按城市等级看客单价差异", "cat": "多表关联", "expect_tables": ["orders", "city"]},
+    {"id": 116, "q": "上个月新注册客户里有多少人当月就下单了", "cat": "多表关联", "expect_tables": ["customer", "orders"]},
+    {"id": 117, "q": "各套餐的开票率排名", "cat": "多表关联", "expect_tables": ["invoice", "orders", "service_package"]},
+    {"id": 118, "q": "连续两个月都有订单的城市有哪些", "cat": "窗口函数", "expect_tables": ["orders", "city"]},
+    {"id": 119, "q": "阿姨评分和她实际接单量有没有关系，按星级分组看平均接单量", "cat": "多表关联", "expect_tables": ["nanny", "orders"]},
+    {"id": 120, "q": "各城市未派单订单占该城市订单的比例", "cat": "口径陷阱", "expect_tables": ["orders", "city"]}
+  ]
+}
