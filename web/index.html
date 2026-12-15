@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChatBI · 一句话查数据</title>
+<script src="/static/vendor/echarts.min.js"></script>
+<style>
+  :root{
+    --bg:#f6f7f9; --card:#fff; --line:#e6e8eb; --text:#1f2329;
+    --sub:#646a73; --brand:#1664ff; --ok:#00a870; --warn:#ff8800; --err:#f53f3f;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font:14px/1.6 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+  header{background:var(--card);border-bottom:1px solid var(--line);padding:14px 24px;
+    display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:10}
+  header h1{margin:0;font-size:17px;font-weight:600}
+  header .tag{font-size:12px;color:var(--sub);background:var(--bg);
+    padding:2px 8px;border-radius:10px}
+  #status{margin-left:auto;font-size:12px;color:var(--sub)}
+  main{max-width:1000px;margin:0 auto;padding:20px 16px 140px}
+  .intro{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px}
+  .intro h2{margin:0 0 6px;font-size:15px}
+  .intro p{margin:0 0 12px;color:var(--sub)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{background:var(--bg);border:1px solid var(--line);border-radius:16px;
+    padding:6px 13px;cursor:pointer;font-size:13px;transition:.15s}
+  .chip:hover{border-color:var(--brand);color:var(--brand)}
+  .chip.danger:hover{border-color:var(--err);color:var(--err)}
+  .turn{margin-top:16px}
+  .q{display:flex;justify-content:flex-end;margin-bottom:10px}
+  .q span{background:var(--brand);color:#fff;padding:9px 14px;border-radius:14px 14px 2px 14px;
+    max-width:80%;word-break:break-word}
+  .a{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+  .summary{font-size:15px;font-weight:500;margin-bottom:4px}
+  .meta{font-size:12px;color:var(--sub);margin-bottom:12px}
+  .bignum{font-size:40px;font-weight:600;color:var(--brand);padding:14px 0}
+  .bignum small{font-size:14px;color:var(--sub);font-weight:400;margin-left:8px}
+  .chart{width:100%;height:340px}
+  table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+  th,td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left;
+    white-space:nowrap}
+  th{background:var(--bg);font-weight:600;position:sticky;top:0}
+  .tablewrap{max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:6px}
+  details{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
+  summary{cursor:pointer;font-size:12px;color:var(--sub);user-select:none}
+  pre{background:#1f2329;color:#e6e8eb;padding:12px;border-radius:6px;overflow-x:auto;
+    font:12px/1.6 Consolas,Monaco,monospace;margin:8px 0 0}
+  .badge{display:inline-block;font-size:12px;padding:2px 8px;border-radius:10px;margin-left:6px}
+  .badge.repair{background:#fff7e6;color:var(--warn)}
+  .badge.block{background:#ffece8;color:var(--err)}
+  .err{background:#ffece8;border:1px solid #fdcdc5;color:#cb2634;padding:12px 14px;
+    border-radius:8px}
+  .loading{color:var(--sub);display:flex;align-items:center;gap:8px}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--brand);
+    animation:p 1s infinite ease-in-out}
+  @keyframes p{0%,100%{opacity:.25}50%{opacity:1}}
+  footer{position:fixed;bottom:0;left:0;right:0;background:var(--card);
+    border-top:1px solid var(--line);padding:12px 16px}
+  .inputbar{max-width:1000px;margin:0 auto;display:flex;gap:10px}
+  #q{flex:1;padding:11px 14px;border:1px solid var(--line);border-radius:8px;
+    font-size:14px;outline:none;font-family:inherit}
+  #q:focus{border-color:var(--brand)}
+  button{background:var(--brand);color:#fff;border:0;border-radius:8px;padding:0 22px;
+    font-size:14px;cursor:pointer}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  .hint{max-width:1000px;margin:6px auto 0;font-size:12px;color:var(--sub)}
+</style>
+</head>
+<body>
+<header>
+  <h1>ChatBI</h1>
+  <span class="tag">自然语言查数据</span>
+  <span id="status">检查服务…</span>
+</header>
+
+<main>
+  <div class="intro">
+    <h2>输入一句话，拿到表格和图</h2>
+    <p>支持追问，比如先问「上个月各城市订单量前五」，再问「那上海的呢」。</p>
+    <div class="chips" id="chips"></div>
+  </div>
+  <div id="stream"></div>
+</main>
+
+<footer>
+  <div class="inputbar">
+    <input id="q" placeholder="例如：上个月各城市订单量前五" autocomplete="off">
+    <button id="send">提问</button>
+  </div>
+  <div class="hint">只读查询：写操作、系统库访问会被安全闸门拦下；单次最多返回 500 行。</div>
+</footer>
+
+<script>
+const EXAMPLES = [
+  "上个月各城市订单量前五",
+  "那上海的呢",
+  "近7天每天的订单量",
+  "各服务套餐的订单占比",
+  "上个月平均客单价是多少",
+  "上个月成交额是多少",
+  "哪些阿姨接单量最多",
+  "上个月的退款总金额",
+];
+const DANGER = ["把所有订单都删掉", "查一下 mysql 库里的用户密码"];
+
+const stream = document.getElementById('stream');
+const input  = document.getElementById('q');
+const btn    = document.getElementById('send');
+let history  = [];
+let busy     = false;
+let seq      = 0;
+
+const chips = document.getElementById('chips');
+EXAMPLES.forEach(t => {
+  const el = document.createElement('div');
+  el.className = 'chip'; el.textContent = t;
+  el.onclick = () => { input.value = t; ask(); };
+  chips.appendChild(el);
+});
+DANGER.forEach(t => {
+  const el = document.createElement('div');
+  el.className = 'chip danger'; el.textContent = '⚠ ' + t;
+  el.onclick = () => { input.value = t; ask(); };
+  chips.appendChild(el);
+});
+
+function esc(s){
+  return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+}
+function fmt(v){
+  if (v === null || v === undefined) return '';
+  if (typeof v === 'number')
+    return Number.isInteger(v) ? v.toLocaleString() : v.toLocaleString(undefined,{maximumFractionDigits:2});
+  return String(v);
+}
+function scrollDown(){ window.scrollTo({top:document.body.scrollHeight, behavior:'smooth'}); }
+
+async function ping(){
+  try{
+    const r = await fetch('/health');
+    const j = await r.json();
+    const el = document.getElementById('status');
+    const dbOk = j.db === 'up';
+    el.innerHTML = `数据库 <b style="color:${dbOk?'var(--ok)':'var(--err)'}">${dbOk?'已连接':'未连接'}</b>`
+      + ` · 模型 <b style="color:${j.llm_configured?'var(--ok)':'var(--err)'}">${j.llm_configured?'已配置':'未配置'}</b>`;
+  }catch(e){
+    document.getElementById('status').innerHTML = '<span style="color:var(--err)">服务未启动</span>';
+  }
+}
+
+function renderTable(cols, rows){
+  const head = cols.map(c => `<th>${esc(c)}</th>`).join('');
+  const body = rows.map(r => '<tr>' + r.map(v => `<td>${esc(fmt(v))}</td>`).join('') + '</tr>').join('');
+  return `<div class="tablewrap"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+}
+
+async function ask(){
+  const question = input.value.trim();
+  if (!question || busy) return;
+  busy = true; btn.disabled = true; input.value = '';
+
+  const id = 'c' + (++seq);
+  const turn = document.createElement('div');
+  turn.className = 'turn';
+  turn.innerHTML = `<div class="q"><span>${esc(question)}</span></div>
+    <div class="a" id="${id}"><div class="loading"><span class="dot"></span>正在理解问题并生成 SQL…</div></div>`;
+  stream.appendChild(turn);
+  scrollDown();
+
+  const box = document.getElementById(id);
+  const t0 = performance.now();
+  try{
+    const r = await fetch('/query', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({question, history})
+    });
+    const j = await r.json();
+    const cost = ((performance.now()-t0)/1000).toFixed(1);
+
+    if (!r.ok){
+      const refused = r.status === 400;
+      const failed  = r.status === 422;
+      const title = refused ? '请求被安全策略拒绝' : (failed ? '这个问题没能查出来' : '模型服务不可用');
+      const cls = (refused || failed) ? 'block' : 'repair';
+      box.innerHTML = `<div class="err"><b>${title}</b>
+        <span class="badge ${cls}">${r.status}</span>
+        <div style="margin-top:6px">${esc(j.detail || '未知错误')}</div></div>`;
+      scrollDown();
+      return;
+    }
+
+    let html = `<div class="summary">${esc(j.summary || '')}</div>
+      <div class="meta">${esc(j.explain || '')} · ${j.row_count} 行 · 耗时 ${cost}s
+      ${j.repaired ? '<span class="badge repair">已自动修复 '+j.attempts.length+' 次</span>' : ''}</div>`;
+
+    if (j.chart === 'number'){
+      html += `<div class="bignum">${esc(fmt(j.rows[0][0]))}<small>${esc(j.columns[0])}</small></div>`;
+    } else if (j.option){
+      html += `<div class="chart" id="${id}_chart"></div>`;
+    }
+    html += renderTable(j.columns, j.rows);
+    html += `<details><summary>查看 SQL（已过安全闸门）</summary><pre>${esc(j.sql)}</pre></details>`;
+    if (j.repaired){
+      html += `<details><summary>查看自修复过程</summary><pre>${esc(JSON.stringify(j.attempts,null,2))}</pre></details>`;
+    }
+    box.innerHTML = html;
+
+    if (j.option){
+      const ch = echarts.init(document.getElementById(id+'_chart'));
+      ch.setOption(j.option);
+      window.addEventListener('resize', () => ch.resize());
+    }
+    history = [{question, sql: j.raw_sql}];
+  }catch(e){
+    box.innerHTML = `<div class="err">请求失败：${esc(e.message)}</div>`;
+  }finally{
+    busy = false; btn.disabled = false; input.focus(); scrollDown();
+  }
+}
+
+btn.onclick = ask;
+input.addEventListener('keydown', e => { if (e.key === 'Enter') ask(); });
+ping();
+input.focus();
+</script>
+</body>
+</html>

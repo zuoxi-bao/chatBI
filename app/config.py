@@ -1,6 +1,10 @@
-"""全局配置：从 .env 读取，运行时只使用只读数据库账号。"""
+"""全局配置：从 .env 读取，运行时只使用只读数据库账号。
+
+密钥优先取真实环境变量（如系统级 DEEPSEEK_API_KEY），避免把密钥抄进 .env。
+"""
 from functools import lru_cache
 
+from pydantic import AliasChoices, Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -23,10 +27,18 @@ class Settings(BaseSettings):
     db_ro_user: str = "chatbi_ro"
     db_ro_password: str = ""
 
-    # 大模型
+    # 大模型：优先 LLM_API_KEY，其次系统环境变量 DEEPSEEK_API_KEY
     llm_base_url: str = "https://api.deepseek.com"
     llm_model: str = "deepseek-chat"
-    llm_api_key: str = ""
+    llm_api_key: str = Field(
+        default="",
+        validation_alias=AliasChoices("LLM_API_KEY", "DEEPSEEK_API_KEY"),
+    )
+
+    @field_validator("llm_api_key", mode="before")
+    @classmethod
+    def _strip_key(cls, v):
+        return v.strip() if isinstance(v, str) else v
 
     # 向量库
     chroma_dir: str = "./data/chroma"

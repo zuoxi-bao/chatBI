@@ -9,6 +9,7 @@ from app.prompts import build_prompt
 from app.schemas.sql_result import SqlResult
 from app.services.executor import ExecuteError, execute
 from app.services.guard import GuardError, guard
+from app.services.presenter import present
 from app.services.schema_provider import schema_text
 
 
@@ -16,15 +17,25 @@ class QueryFailed(Exception):
     pass
 
 
+class Refused(Exception):
+    """请求本身不该被执行（写操作、系统库、无关问题）。"""
+    pass
+
+
 def generate_once(question: str, schema: str, last_sql: str | None = None,
-                  last_error: str | None = None) -> SqlResult:
-    prompt = build_prompt(question, schema, last_sql, last_error)
+                  last_error: str | None = None,
+                  history: list[dict] | None = None) -> SqlResult:
+    prompt = build_prompt(question, schema, last_sql, last_error, history)
     data = chat_json(prompt, tag="sql")
     return SqlResult.model_validate(data)
 
 
-def ask(question: str, tables: list[str] | None = None) -> dict:
-    """完整链路：生成 → 校验 → 执行，失败最多重试 2 次。"""
+def ask(question: str, tables: list[str] | None = None,
+        history: list[dict] | None = None) -> dict:
+    """完整链路：生成 → 校验 → 执行，失败最多重试 2 次。
+
+    history 为 [{"question": ..., "sql": ...}]，用于解析「那上海的呢」这类追问。
+    """
     s = get_settings()
     schema = schema_text(tables)
     attempts: list[dict] = []
@@ -32,7 +43,10 @@ def ask(question: str, tables: list[str] | None = None) -> dict:
     last_error: str | None = None
 
     for i in range(s.sql_max_retry + 1):
-        result = generate_once(question, schema, last_sql, last_error)
+        result = generate_once(question, schema, last_sql, last_error, history)
+        if result.refused:
+            # 拒绝是终态，不重试：重试只会诱导模型换个写法绕过限制
+            raise Refused(result.refuse_reason)
         last_sql = result.sql
         try:
             safe = guard(result.sql, s.guard_max_rows)
@@ -47,6 +61,7 @@ def ask(question: str, tables: list[str] | None = None) -> dict:
             attempts.append({"attempt": i + 1, "sql": result.sql, "error": last_error})
             continue
 
+        view = present(question, data["columns"], data["rows"], result.chart)
         return {
             "question": question,
             "sql": safe,
@@ -58,6 +73,7 @@ def ask(question: str, tables: list[str] | None = None) -> dict:
             "row_count": data["row_count"],
             "attempts": attempts,
             "repaired": len(attempts) > 0,
+            **view,
         }
 
     raise QueryFailed(last_error or "生成失败")
