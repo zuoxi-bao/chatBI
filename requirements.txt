@@ -1,0 +1,18 @@
+# Python 3.14.4 实测可用组合（2026-12-15 验证，全部为 cp314 轮子，无需编译）
+fastapi==0.168.0
+uvicorn[standard]==0.56.0
+pydantic==2.14.4
+pydantic-settings==2.16.4
+sqlalchemy==2.1.10
+pymysql==1.2.4
+sqlparse==0.6.1
+openai==3.68.0
+chromadb==1.5.9
+cryptography==51.0.1
+numpy==2.5.5
+faker==40.69.0
+python-dotenv==1.2.4
+
+# 测试
+pytest>=8.0
+httpx>=0.28

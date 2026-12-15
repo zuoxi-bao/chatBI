@@ -1,0 +1,35 @@
+# ---- 密钥与环境 ----
+.env
+.env.local
+*.pem
+*.key
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ---- 数据与索引（体积大，不进仓库）----
+data/chroma/
+data/*.sqlite3
+logs/
+*.log
+*.jsonl
+
+# ---- IDE ----
+.idea/
+.vscode/
+
+# ---- 系统 ----
+Thumbs.db
+.DS_Store
+
+# ---- 临时截图脚本产物 ----
+_seg_*.html
+_seg_*.png
+_shot_*.png

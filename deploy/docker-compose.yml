@@ -1,0 +1,45 @@
+# ChatBI 云端基础服务
+# 用法（在服务器 /opt/chatbi 下）：docker compose up -d
+#
+# 安全约定：
+#   - MySQL 只绑定 127.0.0.1，公网完全不可见
+#   - 本地开发通过 SSH 隧道访问：ssh -N -L 13306:127.0.0.1:3306 root@<公网IP>
+#   - 安全组不得放行 3306
+
+name: chatbi
+
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: chatbi-mysql
+    restart: unless-stopped
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+      - --innodb-buffer-pool-size=1G
+      - --max-connections=200
+      - --slow-query-log=1
+      - --long-query-time=2
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: chatbi
+      TZ: Asia/Shanghai
+    ports:
+      - "127.0.0.1:3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 40s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  mysql_data:
+    name: chatbi_mysql_data
